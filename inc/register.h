@@ -9,17 +9,27 @@
 
 #include <cstdint>
 
-struct chip8_register {
-    
+#define REGISTER_SIZE 16
+
+using namespace std;
+
+class chip8_register 
+{
+public:
     // 16 registri da 8bit
-    std::uint8_t V[16];
+    uint8_t V[REGISTER_SIZE];
 
     // PC - Program Counter
     // l'istruzione corrente
-    std::uint16_t pc;
+    uint16_t pc = 0x200;
 
     // registro I da 16 bit
-    std::uint16_t regi;
-};
+    uint16_t regi = 0;
 
-chip8_register* init_register();
+    chip8_register();
+
+// public:
+//     void setPC(const uint16_t new_pc);
+
+//     uint16_t getPC();
+};
