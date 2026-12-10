@@ -1,0 +1,6 @@
+# Ignoro le build
+
+.exe
+.bat
+a.out
+main
