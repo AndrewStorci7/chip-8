@@ -1,5 +1,7 @@
 # Ignoro le build
 
+*.ilk
+*.pdb
 *.exe
 *.obj
 *.o
