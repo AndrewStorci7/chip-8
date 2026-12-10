@@ -3,8 +3,8 @@
  */
 
 #include <iostream>
-#include "inc/memory.h"
 #include <fstream>
+#include "inc/chip8.h"
 
 using namespace std;
 
@@ -30,19 +30,25 @@ int main(int argc, char* argv[])
         exit(1);
     }
 
-    chip8_register* reg = new chip8_register();
-    chip8_memory* mem = new chip8_memory();
+    chip8* cchip8 = new chip8();
+    // caricamento in memoria del programma o ROM
+    cchip8->load(file);
 
-    mem->load(file);
-    mem->fetch(*reg); // 0x200
+    try {
 
-    mem->fetch(*reg); // 0x202
+        cchip8->decode(0x6A05);
 
-    mem->fetch(*reg); // 0x204
+        auto f1 = cchip8->fetch(); // 0x200
+        cchip8->decode(f1);
 
-    // printf("0x%04X\n", (0x6A05 & 0x0F00) >> 8);
+        auto f2 = cchip8->fetch(); // 0x202
+        cchip8->decode(f2);
 
-    // cout << "(0x000a == 0xa) ? " << ((0x000a == 0xa) ? "Si" : "No") << endl;
+        auto f3 = cchip8->fetch(); // 0x204
+        cchip8->decode(f3);
+    } catch (invalid_argument e) {
+        cerr << e.what() << endl;
+    }
 
     return 0;
 }

@@ -1,6 +1,8 @@
 # Ignoro le build
 
-.exe
-.bat
-a.out
+*.exe
+*.obj
+*.o
+*.bat
+*.out
 main

@@ -61,3 +61,57 @@ Vedere quel logo apparire è il primo grande traguardo. Dopo aggiungi le altre i
 Un'avvertenza utile da subito: alcune istruzioni si comportano in modo leggermente diverso nelle varie versioni storiche del CHIP-8. Se un gioco funziona male, spesso il motivo è questo e non un tuo bug.
 
 Per lo schermo e la tastiera ti serve una libreria grafica semplice: **SDL2** o **raylib** se usi C/C++, **pygame** se usi Python.
+
+## Lista delle istruzioni completa:
+
+Il CHIP-8 classico ha 35 istruzioni (opcode da 2 byte in big-endian), dove `nnn` è un indirizzo a 12 bit, `kk` o `nn` un valore a 8 bit, e `x` / `y` indicano i registri a 8 bit `V0–VF` (con `VF` spesso usato come flag di riporto/prestito o collisione). Puoi consultare una tabella in italiano nella guida alla programmazione CHIP-8 su SomeBitsOfMe o i riferimenti completi nel Chip-8 Instruction Set e nel CHIP-8 Instruction Set PDF.
+
+Controllo flusso e subroutine
+
+* 0nnn (SYS addr): chiama una routine macchina all'indirizzo nnn (ignorata nei moderni emulatori).
+* 00EE (RET): ritorna da una subroutine.
+* 1nnn (JP addr): salta all'indirizzo nnn.
+* 2nnn (CALL addr): chiama la subroutine all'indirizzo nnn.
+* Bnnn (JP V0, addr): salta all'indirizzo nnn + V0.
+
+Salti condizionali
+
+* 3xkk (SE Vx, byte): salta l'istruzione successiva se Vx == kk.
+* 4xkk (SNE Vx, byte): salta l'istruzione successiva se Vx != kk.
+* 5xy0 (SE Vx, Vy): salta l'istruzione successiva se Vx == Vy.
+* 9xy0 (SNE Vx, Vy): salta l'istruzione successiva se Vx != Vy.
+
+Caricamento, matematica e logica
+
+* 6xkk (LD Vx, byte): imposta Vx = kk.
+* 7xkk (ADD Vx, byte): imposta Vx = Vx + kk (senza modificare VF).
+* 8xy0 (LD Vx, Vy): imposta Vx = Vy.
+* 8xy1 (OR Vx, Vy): imposta Vx = Vx OR Vy.
+* 8xy2 (AND Vx, Vy): imposta Vx = Vx AND Vy.
+* 8xy3 (XOR Vx, Vy): imposta Vx = Vx XOR Vy.
+* 8xy4 (ADD Vx, Vy): somma Vx + Vy in Vx; imposta VF = 1 se c'è riporto (> 255), altrimenti 0.
+* 8xy5 (SUB Vx, Vy): imposta Vx = Vx - Vy; VF = 1 se Vx >= Vy (nessun prestito), altrimenti 0.
+* 8xy6 (SHR Vx {, Vy}): sposta Vx a destra di 1 bit (Vx >> 1); VF riceve il bit meno significativo uscente.
+* 8xy7 (SUBN Vx, Vy): imposta Vx = Vy - Vx; VF = 1 se Vy >= Vx, altrimenti 0.
+* 8xyE (SHL Vx {, Vy}): sposta Vx a sinistra di 1 bit (Vx << 1); VF riceve il bit più significativo uscente.
+* Annn (LD I, addr): imposta il registro indice I = nnn.
+* Cxkk (RND Vx, byte): imposta Vx = (byte casuale) AND kk.
+* Fx1E (ADD I, Vx): imposta I = I + Vx.
+
+Grafica e input
+
+* 00E0 (CLS): pulisce lo schermo (64x32 monocromatico).
+* Dxyn (DRW Vx, Vy, nibble): disegna uno sprite largo 8 pixel e alto n righe alle coordinate (Vx, Vy) tramite XOR; imposta VF = 1 se viene spento almeno un pixel già acceso (collisione), altrimenti 0.
+* Ex9E (SKP Vx): salta l'istruzione successiva se il tasto con valore Vx è premuto.
+* ExA1 (SKNP Vx): salta l'istruzione successiva se il tasto con valore Vx non è premuto.
+
+Timer, font e memoria
+
+* Fx07 (LD Vx, DT): imposta Vx con il valore del delay timer.
+* Fx0A (LD Vx, K): attende la pressione di un tasto e salva il suo valore in Vx.
+* Fx15 (LD DT, Vx): imposta il delay timer a Vx.
+* Fx18 (LD ST, Vx): imposta il sound timer a Vx.
+* Fx29 (LD F, Vx): imposta I all'indirizzo dello sprite del carattere esadecimale in Vx.
+* Fx33 (LD B, Vx): salva in memoria da I, I+1 e I+2 le cifre decimali (centinaia, decine, unità) di Vx.
+* Fx55 (LD [I], Vx): copia i registri da V0 a Vx in memoria a partire da I.
+* Fx65 (LD Vx, [I]): legge dalla memoria a partire da I e riempie i registri da V0 a Vx.

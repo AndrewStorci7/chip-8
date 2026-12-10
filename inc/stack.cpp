@@ -8,7 +8,7 @@ void chip8_stack::push(uint16_t adr)
 {
     if (this->sp == MAX_LEVEL)
     {
-        throw new invalid_argument("stack pointer reached the limit: overflow");
+        throw invalid_argument("stack pointer reached the limit: overflow");
     }
 
     // nella stessa istruzione imposto l'indirizzo
@@ -22,7 +22,7 @@ uint16_t chip8_stack::pop()
 {
     if (this->sp == 0)
     {
-        throw new invalid_argument("stack pointer point at zero");
+        throw invalid_argument("stack pointer point at zero");
     }
 
     uint16_t ret = stack[--sp];

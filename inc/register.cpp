@@ -12,7 +12,7 @@ chip8_register::chip8_register() {
 
 // void chip8_register::setPC(const uint16_t new_pc) {
 //     if (new_pc > 0xFFF || new_pc < 0x000) {
-//         throw new invalid_argument("PC overflow, maximum address is 0xFFF, minimum address is 0x000");
+//         throw invalid_argument("PC overflow, maximum address is 0xFFF, minimum address is 0x000");
 //     }
 
 //     this->pc = new_pc;

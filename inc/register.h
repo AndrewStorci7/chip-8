@@ -24,12 +24,12 @@ public:
     uint16_t pc = 0x200;
 
     // registro I da 16 bit
-    uint16_t regi = 0;
+    uint16_t regi = 0x000;
 
+    /// @brief construttore
     chip8_register();
 
-// public:
-//     void setPC(const uint16_t new_pc);
+    /// @brief distruttore
+    // ~chip8_register();
 
-//     uint16_t getPC();
 };

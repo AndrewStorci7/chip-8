@@ -23,23 +23,4 @@ private:
 
 public:
     chip8_memory();
-
-    /// @brief disegna su schermo
-    /// @param stack
-    void render(chip8_stack &stack);
-
-    /// @brief preleva le istruzioni nelle 2 celle (2 byte)
-    /// dai registri ed incrementa il PC di 2 byte
-    /// @param reg
-    void fetch(chip8_register &reg);
-
-    /// @brief carica un file binario nell'emulatore
-    /// @param file 
-    void load(ifstream &file);
-
-    /// @brief decodifica l'istruzione ottenuta dal fetch
-    /// @param i
-    void decode(const uint16_t i);
-
-    void execute();
 };

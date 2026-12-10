@@ -16,7 +16,7 @@ private:
     // stack
     uint16_t stack[MAX_LEVEL];
 
-    // ultima posizione occupata
+    // prima posizione libera
     // SP - Stack Pointer
     int sp = 0;
 
