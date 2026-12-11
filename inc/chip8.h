@@ -88,4 +88,7 @@ public:
     /// @param h altezza dello sprite
     void draw(const uint16_t x, const uint16_t y, const uint16_t h);
 
+    /// @brief Avvia il chip con il monitor
+    void start();
+
 };

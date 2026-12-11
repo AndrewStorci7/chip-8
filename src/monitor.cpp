@@ -29,7 +29,6 @@ void chip8_monitor::clear() {
         for (int x = 0; x < X_PIXELS; ++x) {
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
             SDL_RenderPoint(renderer, y, x);
-            // this->pixels[y][x] = false;
         }
     }
 }

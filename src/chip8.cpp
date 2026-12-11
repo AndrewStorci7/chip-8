@@ -6,10 +6,6 @@ chip8::chip8() {
     for (int i = 0; i < MEM_SIZE; ++i) {
         mem[i] = 0;
     }
-     
-    // reg = new chip8_register();
-    // monitor = new chip8_monitor();
-    // stack = new chip8_stack();
 }
 
 
@@ -192,5 +188,22 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
                 reg.V[0xF] = true; // collisionbe avvenuta
             }
         }
+    }
+}
+
+
+/// @brief Avvia il chip con il monitor
+void chip8::start() {
+
+    bool executing = true;
+    while (executing) {
+        auto tmp_pc = 0x000;
+        do {
+            tmp_pc = this->reg.pc;
+            uint16_t instruction = this->fetch();
+            this->decode(instruction);
+        } while (tmp_pc != this->reg.pc);
+
+        
     }
 }
