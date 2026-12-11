@@ -184,7 +184,7 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
                 reg.V[0xF] = true; // collisionbe avvenuta
             }
 
-            this->monitor.draw_pixel(regx + col, regy + row);
+            // this->monitor.draw_pixel(regx + col, regy + row);
         }
     }
 }

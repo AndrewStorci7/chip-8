@@ -83,7 +83,7 @@ void chip8_monitor::print() const {
 /// @brief 
 /// @param pixel 
 void chip8_monitor::draw_pixel(const int x, const int y) {
-    
+
     // singolo pixel
     SDL_FRect pixel = {
         (float) x,
@@ -104,6 +104,16 @@ void chip8_monitor::draw_pixel(const int x, const int y) {
 
 /// @brief Renderizza lo schermo
 void chip8_monitor::render() {
+
+    SDL_SetRenderDrawColor(this->renderer, 0, 0, 0, 255);
+    SDL_RenderClear(this->renderer);
+
+    for (int y = 0; y < Y_PIXELS; ++y) {
+        for (int x = 0; x < X_PIXELS; ++x) {
+            this->draw_pixel(x, y);
+        }
+    }
+
     SDL_RenderPresent(this->renderer);
     SDL_Delay(16);
 }
