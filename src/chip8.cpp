@@ -1,6 +1,7 @@
 #include <fstream>
 #include "chip8.h"
 
+
 chip8::chip8() {
     for (int i = 0; i < MEM_SIZE; ++i) {
         mem[i] = 0;
@@ -11,11 +12,46 @@ chip8::chip8() {
     // stack = new chip8_stack();
 }
 
-// chip8::~chip8() {
-//     delete reg;
-//     delete monitor;
-//     delete stack;
-// }
+
+/// @brief Preleva il valore dell'indirizzo NNN
+/// @param i 
+/// @return l'indirizzo NNN
+uint16_t chip8::fetch_nnn(const uint16_t i) {
+    return (i & 0x0FFF);
+}
+
+
+/// @brief Preleva l'indice X
+/// @param i 
+/// @return indice X
+uint16_t chip8::fetch_x(const uint16_t i) {
+    return (i & 0x0F00) >> 8;
+}
+
+
+/// @brief Preleva l'indice Y
+/// @param i 
+/// @return indice Y
+uint16_t chip8::fetch_y(const uint16_t i) {
+    return (i & 0x00F0) >> 4;
+}
+
+
+/// @brief Preleva il valore KK 
+/// @param i 
+/// @return valore KK
+uint16_t chip8::fetch_kk(const uint16_t i) {
+    return (i & 0x00FF);
+}
+
+
+/// @brief Preleva l'ultimo valore N (U)
+/// @param i 
+/// @return valore U
+uint16_t chip8::fetch_u(const uint16_t i) {
+    return (i & 0x000F);
+}
+
 
 /// @brief disegna su schermo
 /// @param stack
@@ -23,6 +59,7 @@ void chip8::render()
 {
     /// TODO
 }
+
 
 /// @brief preleva le istruzioni nelle 2 celle (2 byte)
 /// dai registri ed incrementa il PC di 2 byte
@@ -43,6 +80,7 @@ uint16_t chip8::fetch()
 
     return i;
 }
+
 
 /// @brief decodifica l'istruzione ottenuta dal fetch
 /// @param i
@@ -73,53 +111,43 @@ void chip8::decode(const uint16_t i)
     {
     case 0x0001: {
         /// salta all'indirizzo NNN
-        uint16_t nnn = (i & 0x0FFF);
-        reg.pc = nnn;
+        reg.pc = this->fetch_nnn(i);
         break;
     }
     case 0x0002: {
         /// CALL - richiama una funzione e salva
         /// l'indirizzo di ritorno nello stack
-        uint16_t nnn = (i & 0x0FFF);
         stack.push(reg.pc);
         // TODO: execute
-        reg.pc = nnn;
+        reg.pc = this->fetch_nnn(i);
         break;
     }
     case 0x0006: {
         /// caricamento nel registro X il valore KK
-        uint16_t x = (i & 0x0F00) >> 8;
-        uint16_t kk = (i & 0x00FF);
-        reg.V[x] = kk; 
-        
+        reg.V[this->fetch_x(i)] = this->fetch_kk(i); 
         break;
     }
     case 0x0007: {
         /// incrementa il registro VX di KK
-        uint16_t x = (i & 0x0F00) >> 8;
-        uint16_t kk = (i & 0x00FF);
-        reg.V[x] += kk;
+        reg.V[this->fetch_x(i)] += this->fetch_kk(i);
         break;
     }
     case 0x000A: {
         /// imposta il registro I all'indirizzo NNN
-        uint16_t nnn = (i & 0x0FFF);
-        reg.regi = nnn;
+        reg.regi = this->fetch_nnn(i);
         break;
     }
     case 0x000D: {
         /// istruzione per disegnare nelal posione (X, Y)
-        /// il valore N
-        uint16_t x = (1 & 0x0F00) >> 8;
-        uint16_t y = (1 & 0x00F0) >> 4;
-        uint16_t n = (1 & 0x000F);
-        monitor.setCell(x, y, n);
+        /// il valore N (U)
+        this->draw(this->fetch_x(i), this->fetch_y(i), this->fetch_u(i));
         break;
     }
     default:
         throw invalid_argument("invalid instruction");
     }
 }
+
 
 /// @brief carica un file binario nell'emulatore,
 /// chiude il file, non effettua alcun controllo
@@ -135,4 +163,34 @@ void chip8::load(ifstream &file)
     }
 
     file.close();
+}
+
+
+/// @brief Disegan a schermo
+/// @param x indice registro per coordinata X
+/// @param y indice registro per coordinata Y
+/// @param h altezza dello sprite
+void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
+    
+    uint16_t regx = reg.V[x];
+    uint16_t regy = reg.V[y];
+    uint8_t sprite = this->mem[reg.regi];
+
+    // setto VF a 0
+    reg.V[0xF] = 0; 
+    
+    for (int row = 0; row < h; ++row) {
+        sprite = this->mem[reg.regi + row];
+
+        for (int col = 0; col < 8; ++col) {
+            uint8_t b = (0b00000001 & sprite >> (7 - col));
+            auto tmp = monitor[regy + row][regx + col];
+            monitor[regy + row][regx + col] ^= b; 
+            
+            // controllo per collisione
+            if (tmp && !monitor[regy + row][regx + col]) {
+                reg.V[0xF] = true; // collisionbe avvenuta
+            }
+        }
+    }
 }

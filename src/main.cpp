@@ -4,12 +4,18 @@
 
 #include <iostream>
 #include <fstream>
-#include "inc/chip8.h"
+#include "chip8.h"
 
 using namespace std;
 
 int main(int argc, char* argv[])
 {
+
+    chip8_monitor mon;
+    auto b = mon[1][1];
+
+    mon[1][1] = false;
+
     if (argc < 2) {
         cerr << "Usage: chip.exe <FILE.ch8>" << endl;
         exit(1);
@@ -35,17 +41,14 @@ int main(int argc, char* argv[])
     cchip8->load(file);
 
     try {
+        auto tmp_pc = 0x000;
+        do {
+            tmp_pc = cchip8->reg.pc;
+            uint16_t instruction = cchip8->fetch();
+            cchip8->decode(instruction);
+        } while (tmp_pc != cchip8->reg.pc);
 
-        cchip8->decode(0x6A05);
-
-        auto f1 = cchip8->fetch(); // 0x200
-        cchip8->decode(f1);
-
-        auto f2 = cchip8->fetch(); // 0x202
-        cchip8->decode(f2);
-
-        auto f3 = cchip8->fetch(); // 0x204
-        cchip8->decode(f3);
+        cchip8->monitor.print();
     } catch (invalid_argument e) {
         cerr << e.what() << endl;
     }

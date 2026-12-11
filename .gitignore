@@ -8,3 +8,5 @@
 *.bat
 *.out
 main
+
+build/

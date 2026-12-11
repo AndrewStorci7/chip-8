@@ -1,6 +1,10 @@
 # chip-8
 
-Emulator for a CHIP-8, firat oh aspe ti learn how emulatore works
+Emulator for a CHIP-8, firat oh aspe ti learn how emulatore works.
+
+Tutorial Blog di [Tobias V. I. Langhoff](https://tobiasvl.github.io/blog/write-a-chip-8-emulator/#instructions)
+
+Documentazione a [SDL](https://wiki.libsdl.org/SDL3/SDL_SetRenderDrawColor)
 
 ---
 

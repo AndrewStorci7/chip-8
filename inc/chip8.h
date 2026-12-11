@@ -7,7 +7,6 @@
 
 #include <iostream>
 #include <cstdint>
-// #include "memory.h"
 #include "register.h"
 #include "stack.h"
 #include "monitor.h"
@@ -18,9 +17,8 @@ using namespace std;
 
 class chip8
 {
-private:
+public:
     /// @brief memoria RAM da 4KB
-    // chip8_memory* mem = new chip8_memory();
     uint8_t mem[MEM_SIZE]; 
 
     /// @brief registri della CPU
@@ -31,7 +29,33 @@ private:
 
     /// @brief stack
     chip8_stack stack;
-public:
+
+    /// @brief Preleva il valore dell'indirizzo NNN
+    /// @param i 
+    /// @return l'indirizzo NNN
+    uint16_t fetch_nnn(const uint16_t i);
+
+    /// @brief Preleva l'indice X
+    /// @param i 
+    /// @return indice X
+    uint16_t fetch_x(const uint16_t i);
+
+    /// @brief Preleva l'indice Y
+    /// @param i 
+    /// @return indice Y
+    uint16_t fetch_y(const uint16_t i);
+
+    /// @brief Preleva il valore KK 
+    /// @param i 
+    /// @return valore KK
+    uint16_t fetch_kk(const uint16_t i);
+
+    /// @brief Preleva l'ultimo valore N (U)
+    /// @param i 
+    /// @return valore U
+    uint16_t fetch_u(const uint16_t i);
+
+// public:
 
     /// @brief costruttore di defualt
     chip8();
@@ -57,5 +81,11 @@ public:
     /// sulla validita' del file binario
     /// @param file
     void load(ifstream &file);
+
+    /// @brief Disegan a schermo
+    /// @param x indice registro per coordinata X
+    /// @param y indice registro per coordinata Y
+    /// @param h altezza dello sprite
+    void draw(const uint16_t x, const uint16_t y, const uint16_t h);
 
 };
