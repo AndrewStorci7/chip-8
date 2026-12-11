@@ -10,12 +10,6 @@ using namespace std;
 
 int main(int argc, char* argv[])
 {
-
-    chip8_monitor mon;
-    auto b = mon[1][1];
-
-    mon[1][1] = false;
-
     if (argc < 2) {
         cerr << "Usage: chip.exe <FILE.ch8>" << endl;
         exit(1);

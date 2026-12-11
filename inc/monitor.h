@@ -26,6 +26,9 @@ public:
     /// @brief costruttore di defualt
     chip8_monitor();
 
+    /// @brief distruttore
+    ~chip8_monitor();
+
     /// @brief pulisce lo schermo
     void clear();
 
@@ -49,6 +52,9 @@ public:
     /// @brief 
     /// @param pixel 
     void draw_pixel(const int x, const int y);
+
+    /// @brief Renderizza lo schermo
+    void render();
 
     /// @brief stampa la matrice dei pixel
     void print() const;

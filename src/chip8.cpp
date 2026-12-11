@@ -51,17 +51,15 @@ uint16_t chip8::fetch_u(const uint16_t i) {
 
 /// @brief disegna su schermo
 /// @param stack
-void chip8::render()
-{
-    /// TODO
+void chip8::render() {
+    this->monitor.render();
 }
 
 
 /// @brief preleva le istruzioni nelle 2 celle (2 byte)
 /// dai registri ed incrementa il PC di 2 byte
 /// @param reg
-uint16_t chip8::fetch()
-{
+uint16_t chip8::fetch() {
     auto pc = reg.pc;
 
     // istruzione
@@ -80,8 +78,7 @@ uint16_t chip8::fetch()
 
 /// @brief decodifica l'istruzione ottenuta dal fetch
 /// @param i
-void chip8::decode(const uint16_t i)
-{
+void chip8::decode(const uint16_t i) {
     // controllo prima i casi speciali
     switch (i)
     {
@@ -149,8 +146,7 @@ void chip8::decode(const uint16_t i)
 /// chiude il file, non effettua alcun controllo
 /// sulla validita' del file binario
 /// @param file
-void chip8::load(ifstream &file)
-{
+void chip8::load(ifstream &file) {
     unsigned char buffer;
     auto idx = 0x200;
     while (file.read((char *)&buffer, 1))
@@ -188,7 +184,7 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
                 reg.V[0xF] = true; // collisionbe avvenuta
             }
 
-            this->monitor.draw_pixel(regy + row, regy + col);
+            this->monitor.draw_pixel(regx + col, regy + row);
         }
     }
 }

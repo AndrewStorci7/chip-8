@@ -5,6 +5,8 @@
 /// @brief costruttore di default
 chip8_monitor::chip8_monitor() {
 
+    this->clear();
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("SDL_Init fallita: %s", SDL_GetError());
         throw std::invalid_argument("SDL_Init failed, see logs");
@@ -23,6 +25,14 @@ chip8_monitor::chip8_monitor() {
 }
 
 
+/// @brief distruttore
+chip8_monitor::~chip8_monitor() {
+    SDL_DestroyRenderer(this->renderer);
+    SDL_DestroyWindow(this->window);
+    SDL_Quit();
+}
+
+
 /// @brief pulisce lo schermo
 void chip8_monitor::clear() {
     for (int y = 0; y < Y_PIXELS; ++y) {
@@ -38,8 +48,8 @@ void chip8_monitor::clear() {
 /// @brief restituisce il valore di un pixel
 /// @param x 
 chip8_monitor::Row& chip8_monitor::operator[](const int x) {
-    if (x > X_PIXELS || x < 0) {
-        throw std::invalid_argument("X is not in the range; minimum value: 0, maximum value: " + X_PIXELS);
+    if (x >= X_PIXELS || x < 0) {
+        throw std::invalid_argument("X is not in the range");
     }
 
     return this->pixels[x];
@@ -51,8 +61,8 @@ chip8_monitor::Row& chip8_monitor::operator[](const int x) {
 /// @param x 
 /// @return 
 const chip8_monitor::Row& chip8_monitor::operator[](const int x) const {
-    if (x > X_PIXELS || x < 0) {
-        throw std::invalid_argument("X is not in the range; minimum value: 0, maximum value: " + X_PIXELS);
+    if (x >= X_PIXELS || x < 0) {
+        throw std::invalid_argument("X is not in the range");
     }
 
     return this->pixels[x];
@@ -76,10 +86,8 @@ void chip8_monitor::draw_pixel(const int x, const int y) {
     
     // singolo pixel
     SDL_FRect pixel = {
-        (float) x * SCALE,
-        (float) y * SCALE,
-        (float) SCALE,
-        (float) SCALE,
+        (float) x,
+        (float) y,
     };
 
     if (this->pixels[y][x]) {
@@ -89,6 +97,11 @@ void chip8_monitor::draw_pixel(const int x, const int y) {
     }
 
     SDL_RenderFillRect(this->renderer, &pixel);
-    SDL_RenderPresent(renderer);
+}
+
+
+/// @brief Renderizza lo schermo
+void chip8_monitor::render() {
+    SDL_RenderPresent(this->renderer);
     SDL_Delay(16);
 }

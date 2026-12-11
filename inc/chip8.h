@@ -64,7 +64,6 @@ public:
     // ~chip8();
 
     /// @brief disegna su schermo
-    /// @param stack
     void render();
 
     /// @brief preleva le istruzioni nelle 2 celle (2 byte)
