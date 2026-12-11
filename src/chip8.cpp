@@ -67,9 +67,8 @@ uint16_t chip8::fetch() {
     // di 8 bit a sinistra e poi con il simbolo `|`
     // lo unisco (sommo) all'indirizzo successivo (pc + 1)
     uint16_t i = (this->mem[pc] << 8 | this->mem[pc + 1]);
-    
-    // printf("istruzione( mem[pc] << 8 | mem[pc + 1] = %04x, mem[pc] << 8 = %04x, mem[pc + 1] = %04x)\n", i, this->mem[pc] << 8, this->mem[pc + 1]);
 
+    // incremento il PC di 2 indirizzi
     reg.pc += 2;
 
     return i;
@@ -183,8 +182,6 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
             if (tmp && !monitor[regy + row][regx + col]) {
                 reg.V[0xF] = true; // collisionbe avvenuta
             }
-
-            // this->monitor.draw_pixel(regx + col, regy + row);
         }
     }
 }
