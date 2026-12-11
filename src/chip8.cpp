@@ -210,5 +210,7 @@ void chip8::start() {
             uint16_t instruction = this->fetch();
             this->decode(instruction);
         } while (tmp_pc != this->reg.pc);
+
+        this->render();
     }
 }

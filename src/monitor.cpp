@@ -88,6 +88,8 @@ void chip8_monitor::draw_pixel(const int x, const int y) {
     SDL_FRect pixel = {
         (float) x,
         (float) y,
+        (float) 1,
+        (float) 1
     };
 
     if (this->pixels[y][x]) {
