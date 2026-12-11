@@ -187,6 +187,8 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
             if (tmp && !monitor[regy + row][regx + col]) {
                 reg.V[0xF] = true; // collisionbe avvenuta
             }
+
+            this->monitor.draw_pixel(regy + row, regy + col);
         }
     }
 }
@@ -195,15 +197,22 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
 /// @brief Avvia il chip con il monitor
 void chip8::start() {
 
-    bool executing = true;
-    while (executing) {
-        auto tmp_pc = 0x000;
+    bool running = true;
+    auto tmp_pc = 0x000;
+
+    while (running) {
+        SDL_Event event;
+
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT) {
+                running = false;
+            }
+        }
+        
         do {
             tmp_pc = this->reg.pc;
             uint16_t instruction = this->fetch();
             this->decode(instruction);
         } while (tmp_pc != this->reg.pc);
-
-        
     }
 }

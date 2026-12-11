@@ -10,13 +10,13 @@ chip8_monitor::chip8_monitor() {
         throw std::invalid_argument("SDL_Init failed, see logs");
     }
 
-    pixels = SDL_CreateWindow("chip8", X_PIXELS * 10, Y_PIXELS * 10, SDL_WINDOW_RESIZABLE);
-    renderer = SDL_CreateRenderer(pixels, nullptr);
+    window = SDL_CreateWindow("chip8", X_PIXELS * SCALE, Y_PIXELS * SCALE, SDL_WINDOW_RESIZABLE);
+    renderer = SDL_CreateRenderer(window, nullptr);
 
     // imposto come scala di rappresentazione 64x32
     SDL_SetRenderLogicalPresentation(renderer, X_PIXELS, Y_PIXELS, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 
-    if (!pixels) {
+    if (!window) {
         SDL_Log("Finestra non creata: %s", SDL_GetError());
         throw std::invalid_argument("SDL_CreateWindow failed, see logs");
     }
@@ -27,28 +27,12 @@ chip8_monitor::chip8_monitor() {
 void chip8_monitor::clear() {
     for (int y = 0; y < Y_PIXELS; ++y) {
         for (int x = 0; x < X_PIXELS; ++x) {
-            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-            SDL_RenderPoint(renderer, y, x);
+            // SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+            // SDL_RenderPoint(renderer, y, x);
+            this->pixels[y][x] = false; 
         }
     }
 }
-
-
-/// @brief imposta un valore nella cella
-/// @param val 
-/// @param x 
-/// @param y 
-// void chip8_monitor::draw(const int x, const int y, bool val) {
-//     if (x > X_PIXELS || x < 0) {
-//         throw std::invalid_argument("X is not in the range; minimum value: 0, maximum value: " + X_PIXELS);
-//     }
-
-//     if (y > Y_PIXELS || y < 0) {
-//         throw std::invalid_argument("Y is not in the range; minimum value: 0, maximum value: " + Y_PIXELS);
-//     }
-
-//     this->pixels[y][x] = val;
-// }
 
 
 /// @brief restituisce il valore di un pixel
@@ -83,4 +67,28 @@ void chip8_monitor::print() const {
         }
         std::cout << std::endl;
     }
+}
+
+
+/// @brief 
+/// @param pixel 
+void chip8_monitor::draw_pixel(const int x, const int y) {
+    
+    // singolo pixel
+    SDL_FRect pixel = {
+        (float) x * SCALE,
+        (float) y * SCALE,
+        (float) SCALE,
+        (float) SCALE,
+    };
+
+    if (this->pixels[y][x]) {
+        SDL_SetRenderDrawColor(this->renderer, 255, 255, 255, 255);
+    } else {
+        SDL_SetRenderDrawColor(this->renderer, 0, 0, 0, 255);
+    }
+
+    SDL_RenderFillRect(this->renderer, &pixel);
+    SDL_RenderPresent(renderer);
+    SDL_Delay(16);
 }

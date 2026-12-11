@@ -41,14 +41,16 @@ int main(int argc, char* argv[])
     cchip8->load(file);
 
     try {
-        auto tmp_pc = 0x000;
-        do {
-            tmp_pc = cchip8->reg.pc;
-            uint16_t instruction = cchip8->fetch();
-            cchip8->decode(instruction);
-        } while (tmp_pc != cchip8->reg.pc);
+        // auto tmp_pc = 0x000;
+        // do {
+        //     tmp_pc = cchip8->reg.pc;
+        //     uint16_t instruction = cchip8->fetch();
+        //     cchip8->decode(instruction);
+        // } while (tmp_pc != cchip8->reg.pc);
 
-        cchip8->monitor.print();
+        // cchip8->monitor.print();
+
+        cchip8->start();
     } catch (invalid_argument e) {
         cerr << e.what() << endl;
     }

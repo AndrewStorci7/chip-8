@@ -6,15 +6,17 @@
 
 #include <SDL3/SDL.h>
 
-#define X_PIXELS 64
-#define Y_PIXELS 32
+#define X_PIXELS 64 // colonne
+#define Y_PIXELS 32 // righe
+#define SCALE 10    // scala della "finta" risoluzione
 
 class chip8_monitor 
 {
 private:
     // Pixel dello schermo, uso bool perche' puo'
     // essere o acceso o spento
-    SDL_Window* pixels;
+    bool pixels[Y_PIXELS][X_PIXELS];
+    SDL_Window* window;
     SDL_Renderer* renderer;
 
 public:
@@ -31,7 +33,7 @@ public:
     /// @param val 
     /// @param x 
     /// @param y 
-    void setCell(const int x, const int y, bool val);
+    // void setCell(const int x, const int y, bool val);
 
     /// @brief restituisce la riga X dello schermo
     /// @param x 
@@ -43,6 +45,10 @@ public:
     /// @param x
     /// @return riga da 64 bit costante
     const Row& operator[](const int x) const;
+
+    /// @brief 
+    /// @param pixel 
+    void draw_pixel(const int x, const int y);
 
     /// @brief stampa la matrice dei pixel
     void print() const;
