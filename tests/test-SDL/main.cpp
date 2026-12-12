@@ -1,5 +1,5 @@
 #include <SDL3/SDL.h>
-#include <iostream>
+#include <cstdlib>
 
 #define WIDTH 64
 #define HEIGHT 32
