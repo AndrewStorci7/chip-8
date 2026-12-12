@@ -1,6 +1,8 @@
 #include <fstream>
 #include "chip8.h"
+#include "fetch.h"
 
+using namespace chip8_fetch;
 
 chip8::chip8() {
     for (int i = 0; i < MEM_SIZE; ++i) {
@@ -9,43 +11,66 @@ chip8::chip8() {
 }
 
 
-/// @brief Preleva il valore dell'indirizzo NNN
-/// @param i 
-/// @return l'indirizzo NNN
-uint16_t chip8::fetch_nnn(const uint16_t i) {
-    return (i & 0x0FFF);
-}
+/// @brief funzioen per la gestione dei timer, 
+/// font e memoria
+void chip8::handle_fopcode(const uint16_t i) {
+    uint16_t x = fetch_x(i);
+    uint16_t kk = fetch_kk(i);
 
+    switch (kk) 
+    {
+        case 0x0070: {
+            /// imposta il valore del timer delay in VX
+            reg.V[x] = timer.delay;
+            break;
+        }
+        case 0x000A: {
+            /// attende la pressione di un tasto
+            // TODO
+            break;
+        }
+        case 0x0015: {
+            /// imposta il delay timer a VX
+            timer.delay = reg.V[x];
+            break;
+        }
+        case 0x0018: {
+            /// imposta il sound timer a VX
+            timer.sound = reg.V[x];
+            break;
+        }
+        case 0x0029: {
+            /// imposta I all'indirizzo dello sprite 
+            /// del carattere esadecimale in VX
 
-/// @brief Preleva l'indice X
-/// @param i 
-/// @return indice X
-uint16_t chip8::fetch_x(const uint16_t i) {
-    return (i & 0x0F00) >> 8;
-}
-
-
-/// @brief Preleva l'indice Y
-/// @param i 
-/// @return indice Y
-uint16_t chip8::fetch_y(const uint16_t i) {
-    return (i & 0x00F0) >> 4;
-}
-
-
-/// @brief Preleva il valore KK 
-/// @param i 
-/// @return valore KK
-uint16_t chip8::fetch_kk(const uint16_t i) {
-    return (i & 0x00FF);
-}
-
-
-/// @brief Preleva l'ultimo valore N (U)
-/// @param i 
-/// @return valore U
-uint16_t chip8::fetch_u(const uint16_t i) {
-    return (i & 0x000F);
+            break;
+        }
+        case 0x0033: {
+            /// salva in memoria da I, I+1 e I+2 
+            /// le cifre decimali (centinaia, decine, unità) di VX.
+            break;
+        }
+        case 0x0055: {
+            /// copio in memoria i registri da V0 a VX
+            /// in memoria, partendo da I
+            uint16_t tmp = reg.regi;
+            for (uint16_t i = 0; i <= x; ++i) {
+                mem[tmp] = reg.V[i];
+                ++tmp;
+            }
+            break;
+        }
+        case 0x0065: {
+            /// legge dalla memoria a partire da I
+            /// e riempie i registri V0 a VX
+            uint16_t tmp = reg.regi;
+            for (uint16_t i = 0; i <= x; ++i) {
+                reg.V[i] = mem[tmp];
+                ++tmp;
+            }
+            break;
+        }
+    }
 }
 
 
@@ -54,6 +79,13 @@ uint16_t chip8::fetch_u(const uint16_t i) {
 void chip8::render() {
     this->monitor.render();
 }
+
+
+// /// @brief funzioen per la gestione dei timer, 
+// /// font e memoria
+// void chip8::handle_fopcode(const uint16_t x, const uint16_t kk) {
+
+// }
 
 
 /// @brief preleva le istruzioni nelle 2 celle (2 byte)
@@ -103,7 +135,7 @@ void chip8::decode(const uint16_t i) {
     {
     case 0x0001: {
         /// salta all'indirizzo NNN
-        reg.pc = this->fetch_nnn(i);
+        reg.pc = fetch_nnn(i);
         break;
     }
     case 0x0002: {
@@ -111,28 +143,34 @@ void chip8::decode(const uint16_t i) {
         /// l'indirizzo di ritorno nello stack
         stack.push(reg.pc);
         // TODO: execute
-        reg.pc = this->fetch_nnn(i);
+        reg.pc = fetch_nnn(i);
         break;
     }
     case 0x0006: {
         /// caricamento nel registro X il valore KK
-        reg.V[this->fetch_x(i)] = this->fetch_kk(i); 
+        reg.V[fetch_x(i)] = fetch_kk(i); 
         break;
     }
     case 0x0007: {
         /// incrementa il registro VX di KK
-        reg.V[this->fetch_x(i)] += this->fetch_kk(i);
+        reg.V[fetch_x(i)] += fetch_kk(i);
         break;
     }
     case 0x000A: {
         /// imposta il registro I all'indirizzo NNN
-        reg.regi = this->fetch_nnn(i);
+        reg.regi = fetch_nnn(i);
         break;
     }
     case 0x000D: {
         /// istruzione per disegnare nelal posione (X, Y)
         /// il valore N (U)
-        this->draw(this->fetch_x(i), this->fetch_y(i), this->fetch_u(i));
+        this->draw(fetch_x(i), fetch_y(i), fetch_u(i));
+        break;
+    }
+    case 0x000F: {
+        /// istruzione per la gestione del timer, font
+        /// e memoria
+        handle_fopcode(i);
         break;
     }
     default:
@@ -216,7 +254,7 @@ void chip8::start() {
         // caso in cui devo attendere
         if ((etime - stime) < TICK) {
             // attendo il tempo rimanente
-            SDL_DelayPrecise(etime - stime);
+            SDL_DelayPrecise(TICK - (etime - stime));
         }
 
         decrease(this->timer);
