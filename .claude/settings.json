@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/src/**)",
+      "Edit(/inc/**)",
+      "Edit(/tests/**)",
+      "Edit(**/CMakeLists.txt)",
+      "Edit(**/*.cpp)",
+      "Edit(**/*.cc)",
+      "Edit(**/*.c)",
+      "Edit(**/*.h)",
+      "Edit(**/*.hpp)",
+      "Edit(**/*.cmake)",
+      "Edit(**/*.sh)",
+      "Edit(**/*.py)"
+    ]
+  }
+}

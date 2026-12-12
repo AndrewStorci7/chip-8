@@ -1,6 +1,11 @@
 #include <fstream>
+#include <stdexcept>
+#include <sstream>
+#include <iomanip>
 #include "chip8.h"
 #include "fetch.h"
+#include "config.h"
+#include "classic-font.h"
 
 using namespace chip8_fetch;
 
@@ -8,6 +13,22 @@ chip8::chip8() {
     for (int i = 0; i < MEM_SIZE; ++i) {
         mem[i] = 0;
     }
+
+    platform = chip8_config::CHIP8;
+
+    load_font();
+}
+
+
+/// @brief costruttore con piattaforma
+chip8::chip8(const int p) {
+    for (int i = 0; i < MEM_SIZE; ++i) {
+        mem[i] = 0;
+    }
+
+    platform = p;
+
+    load_font();
 }
 
 
@@ -19,7 +40,7 @@ void chip8::handle_fopcode(const uint16_t i) {
 
     switch (kk) 
     {
-        case 0x0070: {
+        case 0x0007: {
             /// imposta il valore del timer delay in VX
             reg.V[x] = timer.delay;
             break;
@@ -39,15 +60,31 @@ void chip8::handle_fopcode(const uint16_t i) {
             timer.sound = reg.V[x];
             break;
         }
+        case 0x001E: {
+            /// imposta I a I + VX
+            reg.regi += reg.V[fetch_x(i)];
+            break;
+        }
         case 0x0029: {
             /// imposta I all'indirizzo dello sprite 
             /// del carattere esadecimale in VX
-
+            auto v = reg.V[fetch_x(i)];
+            auto adr = ((v & 0x0F) * 5) + ADR_START_DATA; 
+            reg.regi = adr;
             break;
         }
         case 0x0033: {
             /// salva in memoria da I, I+1 e I+2 
             /// le cifre decimali (centinaia, decine, unità) di VX.
+            uint8_t val = reg.V[x];
+            uint8_t hund = val / 100;
+            uint8_t tens = (val / 10) % 10;
+            uint8_t ones = val % 10;
+            
+            mem[reg.regi] = hund;
+            mem[reg.regi + 1] = tens;
+            mem[reg.regi + 2] = ones;
+
             break;
         }
         case 0x0055: {
@@ -58,6 +95,11 @@ void chip8::handle_fopcode(const uint16_t i) {
                 mem[tmp] = reg.V[i];
                 ++tmp;
             }
+
+            if (platform == chip8_config::CHIP8) {
+                reg.regi = tmp;
+            }
+
             break;
         }
         case 0x0065: {
@@ -68,8 +110,15 @@ void chip8::handle_fopcode(const uint16_t i) {
                 reg.V[i] = mem[tmp];
                 ++tmp;
             }
+
+            if (platform == chip8_config::CHIP8) {
+                reg.regi = tmp;
+            }
+
             break;
         }
+        default:
+            throw std::invalid_argument("Unknown opcode");
     }
 }
 
@@ -173,25 +222,43 @@ void chip8::decode(const uint16_t i) {
         handle_fopcode(i);
         break;
     }
-    default:
-        throw invalid_argument("invalid instruction");
+    default: {
+        std::stringstream ss;
+        ss << "0x" << std::hex << i;
+        throw invalid_argument(ss.str() + ": invalid instruction");
+    }
     }
 }
 
 
 /// @brief carica un file binario nell'emulatore,
-/// chiude il file, non effettua alcun controllo
-/// sulla validita' del file binario
+/// chiude il file
 /// @param file
-void chip8::load(ifstream &file) {
+void chip8::load_data(ifstream &file) {
     unsigned char buffer;
-    auto idx = 0x200;
-    while (file.read((char *)&buffer, 1))
-    {
-        this->mem[idx++] = (uint8_t)buffer;
+    auto idx = ADR_START_CODE;
+
+    while (file.read((char *)&buffer, 1)) {
+        if (idx > ADR_END_CODE) {
+            throw invalid_argument("out of memory");
+        }
+        mem[idx++] = (uint8_t)buffer;
     }
 
     file.close();
+}
+
+
+/// @brief carica il font nell'emulatore
+void chip8::load_font() {
+    auto idx = ADR_START_DATA;
+    
+    for (const uint8_t c : ch8_font::font) {
+        if (idx >= ADR_START_CODE) {
+            throw invalid_argument("out of memory");
+        }
+        mem[idx++] = c;
+    }
 }
 
 

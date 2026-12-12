@@ -5,15 +5,19 @@
 
 #pragma once
 
-#include <iostream>
 #include <cstdint>
+#include <fstream>
 #include "register.h"
 #include "stack.h"
 #include "monitor.h"
 #include "timer.h"
 
-#define MEM_SIZE 4096   // dimensione della memoria
-#define I9N_LIMIT 10    // istruzioni per tick
+#define MEM_SIZE        4096    // dimensione della memoria
+#define I9N_LIMIT       10      // istruzioni per tick
+#define ADR_START_DATA  0x050   // indirizzo di inizio dati
+// #define ADR_END_DATA    0x09F   // indirizzo di fine dati
+#define ADR_START_CODE  0x200   // indirizzo di inizio istruzioni
+#define ADR_END_CODE    0xFFF   // indirizzo di fine istruzioni
 
 using namespace std;
 
@@ -41,8 +45,16 @@ public:
     /// @brief timer
     chip8_timer timer;
 
+    /// @brief denota quale tipo di piattaforma
+    /// utilizzare, questo comporta la differente
+    /// esecuzione di alcune istruzioni
+    int platform;
+
     /// @brief costruttore di defualt
     chip8();
+
+    /// @brief costruttore con piattaforma
+    chip8(const int p);
 
     /// @brief distruttore
     // ~chip8();
@@ -63,7 +75,10 @@ public:
     /// chiude il file, non effettua alcun controllo
     /// sulla validita' del file binario
     /// @param file
-    void load(ifstream &file);
+    void load_data(ifstream &file);
+
+    /// @brief carica il font nell'emulatore
+    void load_font();
 
     /// @brief Disegan a schermo
     /// @param x indice registro per coordinata X
