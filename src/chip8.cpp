@@ -191,10 +191,12 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
 void chip8::start() {
 
     bool running = true;
-    auto tmp_pc = 0x000;
+    uint16_t i9n;
+    uint64_t stime, etime;
+    SDL_Event event;
 
     while (running) {
-        SDL_Event event;
+        stime = SDL_GetTicksNS();
 
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
@@ -202,12 +204,21 @@ void chip8::start() {
             }
         }
         
-        do {
-            tmp_pc = this->reg.pc;
-            uint16_t instruction = this->fetch();
-            this->decode(instruction);
-        } while (tmp_pc != this->reg.pc);
+        // eseguo 10 istruzioni per Tick
+        for (int i = 0; i < I9N_LIMIT; ++i) {
+            i9n = this->fetch();
+            this->decode(i9n);
+        }
 
         this->render();
+
+        etime = SDL_GetTicksNS();
+        // caso in cui devo attendere
+        if ((etime - stime) < TICK) {
+            // attendo il tempo rimanente
+            SDL_DelayPrecise(etime - stime);
+        }
+
+        decrease(this->timer);
     }
 }

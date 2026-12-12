@@ -10,8 +10,10 @@
 #include "register.h"
 #include "stack.h"
 #include "monitor.h"
+#include "timer.h"
 
-#define MEM_SIZE 4096
+#define MEM_SIZE 4096   // dimensione della memoria
+#define I9N_LIMIT 10    // istruzioni per tick
 
 using namespace std;
 
@@ -29,6 +31,9 @@ public:
 
     /// @brief stack
     chip8_stack stack;
+
+    /// @brief timer
+    chip8_timer timer;
 
     /// @brief Preleva il valore dell'indirizzo NNN
     /// @param i 
