@@ -1,35 +1,37 @@
 #include "monitor.h"
 #include <iostream>
+#include <cstdio>
 
 
 /// @brief costruttore di default
 chip8_monitor::chip8_monitor() {
 
-    this->clear();
-
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
-        SDL_Log("SDL_Init fallita: %s", SDL_GetError());
-        throw std::invalid_argument("SDL_Init failed, see logs");
-    }
+    clear();
 
     window = SDL_CreateWindow("chip8", X_PIXELS * SCALE, Y_PIXELS * SCALE, SDL_WINDOW_RESIZABLE);
+    
+    if (!window) {
+        SDL_Log("Finestra not created: %s", SDL_GetError());
+        throw std::runtime_error("SDL_CreateWindow failed, see logs");
+    }
+    
     renderer = SDL_CreateRenderer(window, nullptr);
+
+    if (!renderer) {
+        SDL_Log("Renderer not created: %s", SDL_GetError());
+        throw std::runtime_error("SDL_CreateRenderer failed, see logs");
+    }
 
     // imposto come scala di rappresentazione 64x32
     SDL_SetRenderLogicalPresentation(renderer, X_PIXELS, Y_PIXELS, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 
-    if (!window) {
-        SDL_Log("Finestra non creata: %s", SDL_GetError());
-        throw std::invalid_argument("SDL_CreateWindow failed, see logs");
-    }
 }
 
 
 /// @brief distruttore
 chip8_monitor::~chip8_monitor() {
-    SDL_DestroyRenderer(this->renderer);
-    SDL_DestroyWindow(this->window);
-    SDL_Quit();
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
 }
 
 
@@ -37,9 +39,7 @@ chip8_monitor::~chip8_monitor() {
 void chip8_monitor::clear() {
     for (int y = 0; y < Y_PIXELS; ++y) {
         for (int x = 0; x < X_PIXELS; ++x) {
-            // SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-            // SDL_RenderPoint(renderer, y, x);
-            this->pixels[y][x] = false; 
+            pixels[y][x] = false; 
         }
     }
 }
@@ -52,7 +52,7 @@ chip8_monitor::Row& chip8_monitor::operator[](const int x) {
         throw std::invalid_argument("X is not in the range");
     }
 
-    return this->pixels[x];
+    return pixels[x];
 }
 
 
@@ -65,7 +65,7 @@ const chip8_monitor::Row& chip8_monitor::operator[](const int x) const {
         throw std::invalid_argument("X is not in the range");
     }
 
-    return this->pixels[x];
+    return pixels[x];
 }
 
 
@@ -73,7 +73,7 @@ const chip8_monitor::Row& chip8_monitor::operator[](const int x) const {
 void chip8_monitor::print() const {
     for (int y = 0; y < Y_PIXELS; ++y) {
         for (int x = 0; x < X_PIXELS; ++x) {
-            std::cout << (this->pixels[y][x] ? "*" : " ");
+            std::cout << (pixels[y][x] ? "*" : " ");
         }
         std::cout << std::endl;
     }
@@ -92,28 +92,28 @@ void chip8_monitor::draw_pixel(const int x, const int y) {
         (float) 1
     };
 
-    if (this->pixels[y][x]) {
-        SDL_SetRenderDrawColor(this->renderer, 255, 255, 255, 255);
+    if (pixels[y][x]) {
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     } else {
-        SDL_SetRenderDrawColor(this->renderer, 0, 0, 0, 255);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     }
 
-    SDL_RenderFillRect(this->renderer, &pixel);
+    SDL_RenderFillRect(renderer, &pixel);
 }
 
 
 /// @brief Renderizza lo schermo
 void chip8_monitor::render() {
 
-    SDL_SetRenderDrawColor(this->renderer, 0, 0, 0, 255);
-    SDL_RenderClear(this->renderer);
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderClear(renderer);
 
     for (int y = 0; y < Y_PIXELS; ++y) {
         for (int x = 0; x < X_PIXELS; ++x) {
-            this->draw_pixel(x, y);
+            draw_pixel(x, y);
         }
     }
 
-    SDL_RenderPresent(this->renderer);
+    SDL_RenderPresent(renderer);
     SDL_Delay(16);
 }

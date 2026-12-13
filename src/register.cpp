@@ -2,11 +2,14 @@
 #include <iostream>
 
 chip8_register::chip8_register() {
-    this->pc = 0x200;
-    this->regi = 0x000;
+
+    printf("chip8_register() constructor\n");
+
+    pc = 0x200;
+    regi = 0x000;
     
     for (int i = 0; i < REGISTER_SIZE; ++i) {
-        this->V[i] = 0;
+        V[i] = 0;
     }
 }
 
@@ -15,9 +18,9 @@ chip8_register::chip8_register() {
 //         throw invalid_argument("PC overflow, maximum address is 0xFFF, minimum address is 0x000");
 //     }
 
-//     this->pc = new_pc;
+//     pc = new_pc;
 // }
 
 // uint16_t chip8_register::getPC() {
-//     return this->pc;
+//     return pc;
 // }

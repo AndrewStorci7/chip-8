@@ -12,7 +12,7 @@
 using namespace std;
 
 int main(int argc, char* argv[])
-{   
+{ 
     try {
         int plat = chip8_config::pars_args(argc, argv);
     
@@ -26,18 +26,18 @@ int main(int argc, char* argv[])
             exit(1);
         }
 
-        chip8* cchip8 = new chip8(plat);
+        chip8 cchip8(plat);
 
         // caricamento in memoria del programma o ROM
-        cchip8->load_data(file);
+        cchip8.load_data(file);
 
         try {
-            cchip8->start();
-        } catch (invalid_argument e) {
+            cchip8.start();
+        } catch (const exception& e) {
             cerr << e.what() << endl;
         }
     
-    } catch (std::invalid_argument e) {
+    } catch (const exception& e) {
         cerr << e.what() << endl;
     }
 

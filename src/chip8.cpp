@@ -1,3 +1,4 @@
+#include <cstdio>
 #include <fstream>
 #include <stdexcept>
 #include <sstream>
@@ -9,7 +10,12 @@
 
 using namespace chip8_fetch;
 
+
+/// @brief costruttore di default
 chip8::chip8() {
+
+    printf("chip8() constructor\n");
+
     for (int i = 0; i < MEM_SIZE; ++i) {
         mem[i] = 0;
     }
@@ -22,6 +28,9 @@ chip8::chip8() {
 
 /// @brief costruttore con piattaforma
 chip8::chip8(const int p) {
+
+    printf("chip8(const int): constructor\n");
+
     for (int i = 0; i < MEM_SIZE; ++i) {
         mem[i] = 0;
     }
@@ -29,6 +38,120 @@ chip8::chip8(const int p) {
     platform = p;
 
     load_font();
+}
+
+
+/// @brief lancia l'eccezione comune a tutte
+/// le funzioni
+/// @param i 
+void chip8::launch_exc(const uint16_t i) {
+    std::stringstream ss;
+    ss << "0x" << std::hex << i;
+    throw invalid_argument(ss.str() + ": invalid instruction");
+}
+
+
+/// @brief fnuzione per la gestione degli opcode
+/// che iniziano con E
+/// @param i
+void chip8::handle_eopcode(const uint16_t i) {
+    uint16_t x = fetch_x(i);
+
+    switch (fetch_kk(i))
+    {
+    case 0x009E: {
+        // salta l'istruzione successiva se il tasto con
+        // valore VX e' premuto
+        /// TODO
+        break;
+    }
+    case 0x00A1: {
+        // salta l'istruzione successiva se il tasto con valore VX
+        // non e' premuto
+        /// TODO
+        break;
+    } 
+    default:
+        launch_exc(i);
+    }
+}
+
+
+/// @brief fnuzione per la gestione degli opcode
+/// che iniziano con 8
+void chip8::handle_8opcode(const uint16_t i) {
+    uint16_t x = fetch_x(i);
+    uint16_t y = fetch_y(i);
+
+    switch (fetch_u(i))
+    {
+    case 0x0000: {
+        // imposta VX = VY
+        reg.V[x] = reg.V[y];
+        break;
+    }
+    case 0x0001: {
+        // imposta VX = VX OR VY
+        reg.V[x] |= reg.V[y];
+        break;
+    }
+    case 0x0002: {
+        // imposta VX = VX AND VY
+        reg.V[x] &= reg.V[y];
+        break;
+    }
+    case 0x0003: {
+        // imposta VX = VX XOR VY
+        reg.V[x] ^= reg.V[y];
+        break;
+    }
+    case 0x0004: {
+        // somma VX + VY in VX; 
+        // imposta VF = 1 se c'è riporto (> 255), 
+        // altrimenti 0.
+        uint16_t sum = reg.V[x] + reg.V[y];
+        reg.V[x] = sum;
+        reg.V[0xF] = sum > 255 ? 1 : 0;
+        break;
+    }
+    case 0x0005: {
+        // imposta Vx = Vx - Vy; 
+        // VF = 1 se Vx >= Vy (nessun prestito), 
+        // altrimenti 0.
+        uint16_t sub = reg.V[x] - reg.V[y];
+        auto flag = reg.V[x] >= reg.V[y] ? 1 : 0;
+        reg.V[x] = sub;
+        reg.V[0xF] = flag;
+        break;
+    }
+    case 0x0006: {
+        // sposta VX a destra di 1 bit (VX >> 1); 
+        // VF riceve il bit meno significativo uscente.
+        uint16_t last_bit = reg.V[x] & 0b00000001;
+        reg.V[x] >>= 1;
+        reg.V[0xF] = last_bit;
+        break;
+    }
+    case 0x0007: {
+        // imposta Vx = Vy - Vx; VF = 1 se Vy >= Vx, 
+        // altrimenti 0.
+        uint16_t sub = reg.V[y] - reg.V[x];
+        auto flag = reg.V[y] >= reg.V[x] ? 1 : 0;
+        reg.V[x] = sub;
+        reg.V[0xF] = flag;
+        break;
+    }
+    case 0x000E: {
+        // sposta Vx a sinistra di 1 bit (Vx << 1); 
+        // VF riceve il bit più significativo uscente.
+        uint16_t last_bit = (reg.V[x] & 0b10000000) >> 7;
+        reg.V[x] <<= 1;
+        reg.V[0xF] = last_bit;
+        break;
+    }
+    default:
+        launch_exc(i);
+    }
 }
 
 
@@ -118,7 +241,7 @@ void chip8::handle_fopcode(const uint16_t i) {
             break;
         }
         default:
-            throw std::invalid_argument("Unknown opcode");
+            launch_exc(i);
     }
 }
 
@@ -126,15 +249,8 @@ void chip8::handle_fopcode(const uint16_t i) {
 /// @brief disegna su schermo
 /// @param stack
 void chip8::render() {
-    this->monitor.render();
+    monitor.render();
 }
-
-
-// /// @brief funzioen per la gestione dei timer, 
-// /// font e memoria
-// void chip8::handle_fopcode(const uint16_t x, const uint16_t kk) {
-
-// }
 
 
 /// @brief preleva le istruzioni nelle 2 celle (2 byte)
@@ -147,7 +263,7 @@ uint16_t chip8::fetch() {
     // con l'istruzione `<< 8` sposto l'indirizzo pc
     // di 8 bit a sinistra e poi con il simbolo `|`
     // lo unisco (sommo) all'indirizzo successivo (pc + 1)
-    uint16_t i = (this->mem[pc] << 8 | this->mem[pc + 1]);
+    uint16_t i = (mem[pc] << 8 | mem[pc + 1]);
 
     // incremento il PC di 2 indirizzi
     reg.pc += 2;
@@ -176,12 +292,15 @@ void chip8::decode(const uint16_t i) {
     }
 
     // estraggo la procedura
-    uint16_t proc = (i & 0xF000) >> 12;
-    
-    // printf("proc = 0x%04x\n", proc);
-
-    switch (proc)
+    switch ((i & 0xF000) >> 12)
     {
+
+/* Controllo di flusso e subroutine */
+    case 0x0000: {
+        /// chiama una subroutine all'indirizzo NNN
+        // TODO
+        break;
+    }
     case 0x0001: {
         /// salta all'indirizzo NNN
         reg.pc = fetch_nnn(i);
@@ -195,6 +314,45 @@ void chip8::decode(const uint16_t i) {
         reg.pc = fetch_nnn(i);
         break;
     }
+    case 0x000B: {
+        /// salta all'indirizzo NNN + V0
+        reg.pc = fetch_nnn(i) + reg.V[0];
+        break;
+    }
+/* Fine Controllo di flusso e subroutine */
+
+/* Salti condizionali */
+    case 0x0003: {
+        /// salta l'istruzione successiva se VX == KK
+        if (reg.V[fetch_x(i)] == fetch_kk(i)) {
+            reg.pc += 2;
+        }
+        break;
+    }
+    case 0x0004: {
+        /// salta all'istruzione successiva se VX != KK
+        if (reg.V[fetch_x(i)] != fetch_kk(i)) {
+            reg.pc += 2;
+        }
+        break;
+    }
+    case 0x0005: {
+        /// salata ll'istruzione successiva se VX == VY
+        if (reg.V[fetch_x(i)] == reg.V[fetch_y(i)]) {
+            reg.pc += 2;
+        }
+        break;
+    }
+    case 0x0009: {
+        /// salta all'istruzione successiva se VX != VY
+        if (reg.V[fetch_x(i)] != reg.V[fetch_y(i)]) {
+            reg.pc += 2;
+        }
+        break;
+    }
+/* Fine Salti condizionali */
+
+/* Caricamento, matemtica e logica */
     case 0x0006: {
         /// caricamento nel registro X il valore KK
         reg.V[fetch_x(i)] = fetch_kk(i); 
@@ -205,28 +363,48 @@ void chip8::decode(const uint16_t i) {
         reg.V[fetch_x(i)] += fetch_kk(i);
         break;
     }
+    case 0x0008: {
+        /// istruzione per operazioni aritmetiche
+        /// logiche e di caricamento
+        handle_8opcode(i);
+        break;
+    }
     case 0x000A: {
         /// imposta il registro I all'indirizzo NNN
         reg.regi = fetch_nnn(i);
         break;
     }
+    case 0x000C: {
+        uint16_t x = fetch_x(i);
+        reg.V[x] &= fetch_kk(i);
+        break;
+    }
+/* Fine Caricamento, matemtica e logica */
+
+/* Grafica e Input */
     case 0x000D: {
         /// istruzione per disegnare nelal posione (X, Y)
         /// il valore N (U)
-        this->draw(fetch_x(i), fetch_y(i), fetch_u(i));
+        draw(fetch_x(i), fetch_y(i), fetch_u(i));
         break;
     }
+    case 0x000E: {
+        /// gestione tastiera
+        break;
+    }
+/* Fine Grafica e Input */
+
+/* Timer, Font e Memoria */
     case 0x000F: {
         /// istruzione per la gestione del timer, font
         /// e memoria
         handle_fopcode(i);
         break;
     }
-    default: {
-        std::stringstream ss;
-        ss << "0x" << std::hex << i;
-        throw invalid_argument(ss.str() + ": invalid instruction");
-    }
+/* Fine Timer, Font e Memoria */
+
+    default: 
+        launch_exc(i);
     }
 }
 
@@ -240,7 +418,7 @@ void chip8::load_data(ifstream &file) {
 
     while (file.read((char *)&buffer, 1)) {
         if (idx > ADR_END_CODE) {
-            throw invalid_argument("out of memory");
+            throw runtime_error("out of memory");
         }
         mem[idx++] = (uint8_t)buffer;
     }
@@ -255,7 +433,7 @@ void chip8::load_font() {
     
     for (const uint8_t c : ch8_font::font) {
         if (idx >= ADR_START_CODE) {
-            throw invalid_argument("out of memory");
+            throw runtime_error("out of memory");
         }
         mem[idx++] = c;
     }
@@ -270,13 +448,13 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
     
     uint16_t regx = reg.V[x];
     uint16_t regy = reg.V[y];
-    uint8_t sprite = this->mem[reg.regi];
+    uint8_t sprite = mem[reg.regi];
 
     // setto VF a 0
     reg.V[0xF] = 0; 
     
     for (int row = 0; row < h; ++row) {
-        sprite = this->mem[reg.regi + row];
+        sprite = mem[reg.regi + row];
 
         for (int col = 0; col < 8; ++col) {
             uint8_t b = (0b00000001 & sprite >> (7 - col));
@@ -311,11 +489,11 @@ void chip8::start() {
         
         // eseguo 10 istruzioni per Tick
         for (int i = 0; i < I9N_LIMIT; ++i) {
-            i9n = this->fetch();
-            this->decode(i9n);
+            i9n = fetch();
+            decode(i9n);
         }
 
-        this->render();
+        render();
 
         etime = SDL_GetTicksNS();
         // caso in cui devo attendere
@@ -324,6 +502,9 @@ void chip8::start() {
             SDL_DelayPrecise(TICK - (etime - stime));
         }
 
-        decrease(this->timer);
+        decrease(timer);
+
+        // serve per attivare il suono
+        audio.flag = timer.sound > 0 ? 1 : 0;
     }
 }

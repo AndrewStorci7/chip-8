@@ -16,7 +16,11 @@ private:
     // Pixel dello schermo, uso bool perche' puo'
     // essere o acceso o spento
     bool pixels[Y_PIXELS][X_PIXELS];
+
+    /// @brief Finestra dell'emulatore
     SDL_Window* window;
+    
+    /// @brief Renderer
     SDL_Renderer* renderer;
 
 public:
@@ -28,6 +32,16 @@ public:
 
     /// @brief distruttore
     ~chip8_monitor();
+
+    /// @brief il costruttore di copia non puo' essere utilizzato
+    /// evito di avere piu' istanze di SDL indirette
+    /// @param cp 
+    chip8_monitor(const chip8_monitor& cp) = delete;
+
+    /// @brief operatore si assegnamento eliminato
+    /// @param other 
+    /// @return 
+    chip8_monitor& operator=(const chip8_monitor& other) = delete;
 
     /// @brief pulisce lo schermo
     void clear();

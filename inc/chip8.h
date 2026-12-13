@@ -11,6 +11,8 @@
 #include "stack.h"
 #include "monitor.h"
 #include "timer.h"
+#include "sdl_init.h"
+#include "audio.h"
 
 #define MEM_SIZE        4096    // dimensione della memoria
 #define I9N_LIMIT       10      // istruzioni per tick
@@ -27,7 +29,25 @@ private:
 
     /// @brief funzioen per la gestione dei timer, 
     /// font e memoria
+    /// @param i
     void handle_fopcode(const uint16_t i);
+
+    /// @brief fnuzione per la gestione degli opcode
+    /// che iniziano con 8
+    /// @param i
+    void handle_8opcode(const uint16_t i);
+
+    /// @brief fnuzione per la gestione degli opcode
+    /// che iniziano con E
+    /// @param i
+    void handle_eopcode(const uint16_t i);
+
+    /// @brief lancia l'eccezione comune a tutte
+    /// le funzioni
+    /// @param i
+    void launch_exc(const uint16_t i);
+
+    chip8_SDL sdl;
 
 public:
     /// @brief memoria RAM da 4KB
@@ -44,6 +64,9 @@ public:
 
     /// @brief timer
     chip8_timer timer;
+
+    /// @brief audio
+    chip8_audio audio;
 
     /// @brief denota quale tipo di piattaforma
     /// utilizzare, questo comporta la differente
