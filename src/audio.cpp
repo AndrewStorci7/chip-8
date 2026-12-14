@@ -3,11 +3,14 @@
 /// @brief costruttore di default
 chip8_audio::chip8_audio() {
 
+    flag = false;
+    idx_cicle = 0;
+
     // specifiche audio
     const SDL_AudioSpec spec = {
         SDL_AUDIO_S16LE,
         1,
-        AUDIO_FREQ
+        SAMPLE_RATE
     };
     
     stream = SDL_OpenAudioDeviceStream(
@@ -20,8 +23,6 @@ chip8_audio::chip8_audio() {
     // faccio ripartire l'audio dato che parte gia' spento
     SDL_ResumeAudioStreamDevice(stream);
 
-    flag = false;
-    idx_cicle = 0;
 }
 
 
@@ -41,24 +42,24 @@ void SDLCALL chip8_audio::callback(void *userdata, SDL_AudioStream *stream, int 
     auto* cast = static_cast<chip8_audio*>(userdata);
     int size = additional_amount / 2;
     int16_t* samples = new int16_t[size];
+    int cicles = SAMPLE_RATE / AUDIO_FREQ;
 
     for (int i = 0; i < size; ++i) {
-
-        cast->idx_cicle = cast->idx_cicle >= size ? 0 : i; 
-
         if (cast->flag == 0) {
             samples[i] = 0;
-        } else if (cast->idx_cicle >= size / 2) {
-            samples[i] = VOLUME;
+        } else if (cast->idx_cicle >= cicles / 2) {
+            // basso
+            samples[i] = -VOLUME;
         } else {
+            // alto
             samples[i] = VOLUME;
         }
 
-        cast->idx_cicle = cast->idx_cicle >= size ? 0 : i + 1; 
+        cast->idx_cicle = cast->idx_cicle >= cicles - 1 ? 0 : cast->idx_cicle + 1; 
     }
     
     // invio il buffer all'uscita audio
-    SDL_PutAudioStreamData(stream, samples, size);
+    SDL_PutAudioStreamData(stream, samples, size * 2);
 
     delete[] samples;
 

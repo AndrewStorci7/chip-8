@@ -7,7 +7,8 @@
 #include <SDL3/SDL.h>
 #include <atomic>
 
-#define AUDIO_FREQ  44100    // sample rate
+#define AUDIO_FREQ 441          // frequenza 
+#define SAMPLE_RATE  44100      // sample rate
 #define VOLUME ((1.0 / 10.0) * 32767.0) // volume 
 
 class chip8_audio
@@ -30,6 +31,15 @@ public:
 
     /// @brief distruttore
     ~chip8_audio();
+
+    /// @brief construttore di copia disabilitato
+    /// @param other 
+    chip8_audio(const chip8_audio& other) = delete;
+    
+    /// @brief operatore di assegnamento disabilitato
+    /// @param other 
+    /// @return 
+    chip8_audio& operator=(const chip8_audio& other) = delete;
 
     /// @brief callback per SDL
     /// @param userdata 
