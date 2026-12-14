@@ -39,23 +39,25 @@ chip8_audio::~chip8_audio() {
 /// @return
 void SDLCALL chip8_audio::callback(void *userdata, SDL_AudioStream *stream, int additional_amount, int total_amount) {
     auto* cast = static_cast<chip8_audio*>(userdata);
-    Sint16 samples[additional_amount * 16];
+    int size = additional_amount / 2;
+    int16_t* samples = new int16_t[size];
 
-    for (int i = 0; i < additional_amount * 16; ++i) {
-        for (int b = cast->idx_cicle; b < 100; ++b) {
-            if (cast->flag == 0) {
-                samples[i] = 0;
-            } 
-            
-            if (b >= 50 && b <= 99) {
-                cast->flag = 0; 
-            } else if (b >=0 && b < 50) {
-                cast->flag = 1;
-            } else {
-                b = 0;
-            }
-            cast->idx_cicle = b;
+    for (int i = 0; i < size; ++i) {
+
+        cast->idx_cicle = cast->idx_cicle >= size ? 0 : i; 
+
+        if (cast->flag == 0) {
+            samples[i] = 0;
+        } else if (cast->idx_cicle >= size / 2) {
+            samples[i] = VOLUME;
+        } else {
+            samples[i] = VOLUME;
         }
+
+        cast->idx_cicle = cast->idx_cicle >= size ? 0 : i + 1; 
+        SDL_PutAudioStreamData(stream, samples, size);
     }
+
+    delete[] samples;
 
 }
