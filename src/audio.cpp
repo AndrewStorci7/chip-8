@@ -55,8 +55,10 @@ void SDLCALL chip8_audio::callback(void *userdata, SDL_AudioStream *stream, int 
         }
 
         cast->idx_cicle = cast->idx_cicle >= size ? 0 : i + 1; 
-        SDL_PutAudioStreamData(stream, samples, size);
     }
+    
+    // invio il buffer all'uscita audio
+    SDL_PutAudioStreamData(stream, samples, size);
 
     delete[] samples;
 
