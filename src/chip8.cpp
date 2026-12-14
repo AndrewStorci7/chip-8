@@ -62,13 +62,17 @@ void chip8::handle_eopcode(const uint16_t i) {
     case 0x009E: {
         // salta l'istruzione successiva se il tasto con
         // valore VX e' premuto
-        /// TODO
+        if (keyboard[reg.V[x]]) {
+            reg.pc += 2;
+        }
         break;
     }
     case 0x00A1: {
         // salta l'istruzione successiva se il tasto con valore VX
         // non e' premuto
-        /// TODO
+        if (!keyboard[reg.V[x]]) {
+            reg.pc += 2;
+        }
         break;
     } 
     default:
@@ -170,7 +174,14 @@ void chip8::handle_fopcode(const uint16_t i) {
         }
         case 0x000A: {
             /// attende la pressione di un tasto
-            // TODO
+            for (int k = 0; k < KEYS; ++k) {
+                if (keyboard[k]) {
+                    reg.V[x] = k;
+                    return;
+                }
+            }
+
+            reg.pc -= 2;
             break;
         }
         case 0x0015: {
@@ -390,6 +401,7 @@ void chip8::decode(const uint16_t i) {
     }
     case 0x000E: {
         /// gestione tastiera
+        handle_eopcode(i);
         break;
     }
 /* Fine Grafica e Input */
@@ -458,6 +470,8 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
 
         for (int col = 0; col < 8; ++col) {
             uint8_t b = (0b00000001 & sprite >> (7 - col));
+
+            if ()
             auto tmp = monitor[regy + row][regx + col];
             monitor[regy + row][regx + col] ^= b; 
             
@@ -484,6 +498,10 @@ void chip8::start() {
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
+            } else if (event.type == SDL_EVENT_KEY_DOWN) {
+                keyboard.key_down(event.key.scancode);
+            } else if (event.type == SDL_EVENT_KEY_UP) {
+                keyboard.key_up(event.key.scancode);
             }
         }
         

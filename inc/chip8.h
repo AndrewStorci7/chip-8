@@ -13,6 +13,7 @@
 #include "timer.h"
 #include "sdl_init.h"
 #include "audio.h"
+#include "keyboard.h"
 
 #define MEM_SIZE        4096    // dimensione della memoria
 #define I9N_LIMIT       10      // istruzioni per tick
@@ -67,6 +68,9 @@ public:
 
     /// @brief audio
     chip8_audio audio;
+
+    /// @brief tastiera
+    chip8_keyboard keyboard;
 
     /// @brief denota quale tipo di piattaforma
     /// utilizzare, questo comporta la differente

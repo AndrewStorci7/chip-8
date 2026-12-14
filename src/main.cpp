@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include "chip8.h"
 #include "config.h"
+// #include "exception/exc_keyboard.h"
 
 using namespace std;
 
