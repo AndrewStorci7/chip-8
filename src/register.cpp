@@ -3,7 +3,7 @@
 
 chip8_register::chip8_register() {
 
-    printf("chip8_register() constructor\n");
+    // printf("chip8_register() constructor\n");
 
     pc = 0x200;
     regi = 0x000;

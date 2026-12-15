@@ -14,7 +14,7 @@ using namespace chip8_fetch;
 /// @brief costruttore di default
 chip8::chip8() {
 
-    printf("chip8() constructor\n");
+    // printf("chip8() constructor\n");
 
     for (int i = 0; i < MEM_SIZE; ++i) {
         mem[i] = 0;
@@ -29,7 +29,7 @@ chip8::chip8() {
 /// @brief costruttore con piattaforma
 chip8::chip8(const int p) {
 
-    printf("chip8(const int): constructor\n");
+    // printf("chip8(const int): constructor\n");
 
     for (int i = 0; i < MEM_SIZE; ++i) {
         mem[i] = 0;

@@ -18,7 +18,7 @@ struct chip8_timer
 
     chip8_timer()
         : sound(0), delay(0) {
-        printf("chip8_stack() constructor\n");
+        // printf("chip8_stack() constructor\n");
     }; 
 };
 

@@ -4,7 +4,8 @@ namespace chip8_config {
     
     enum PLATFORMS {
         CHIP8,
-        SUPER_CHIP
+        SUPER_CHIP,
+        XO_CHIP
     };
 
     /// @brief imposta gli argomenti
