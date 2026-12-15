@@ -458,8 +458,8 @@ void chip8::load_font() {
 /// @param h altezza dello sprite
 void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
     
-    uint16_t regx = reg.V[x];
-    uint16_t regy = reg.V[y];
+    uint16_t regx = reg.V[x] & (X_PIXELS - 1);
+    uint16_t regy = reg.V[y] & (Y_PIXELS - 1);
     uint8_t sprite = mem[reg.regi];
 
     // setto VF a 0
@@ -472,7 +472,7 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
             uint8_t b = (0b00000001 & sprite >> (7 - col));
 
             if (regy + row >= Y_PIXELS || regx + col >= X_PIXELS) {
-                continue;
+                break;
             }
 
             auto tmp = monitor[regy + row][regx + col];
