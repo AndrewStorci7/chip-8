@@ -35,7 +35,7 @@ namespace chip8_config {
 
             if (flag == "--platform" || flag == "-p") {
                 if (argv[i + 1] == nullptr) {
-                    throw std::invalid_argument("argument --platform or -p not valid\npossible values: [\"chip8\", \"super-chip\"]");
+                    throw std::invalid_argument("argument --platform or -p not valid\npossible values: [\"chip8\", \"super-chip\", \"xo-chip\"]");
                 }
 
                 val = argv[i + 1];
@@ -44,11 +44,25 @@ namespace chip8_config {
                     platform = CHIP8;
                 } else if (val == "super-chip") {
                     platform = SUPER_CHIP;
+                } else if (val == "xo-chip") {
+                    platform = XO_CHIP;
                 } else {
-                    throw std::invalid_argument("argument --platform or -p not valid\npossible values: [\"chip8\", \"super-chip\"]");
+                    throw std::invalid_argument("argument --platform or -p not valid\npossible values: [\"chip8\", \"super-chip\", \"xo-chip\"]");
                 }
             }
         }
+
+        #ifdef DEBUG
+            auto fn = [platform]() -> const char* {
+                switch (platform) {
+                    case CHIP8: return "chip-8";
+                    case SUPER_CHIP: return "super-chip";
+                    case XO_CHIP: return "xo-chip";
+                    default: return "unknown";
+                }
+            };
+            std::cout << "[DEBUG] platform selected = " << fn() << std::endl;
+        #endif
 
         return platform;
     }

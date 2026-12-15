@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <sstream>
 #include <iomanip>
+#include <iostream>
 #include "chip8.h"
 #include "fetch.h"
 #include "config.h"
@@ -97,16 +98,28 @@ void chip8::handle_8opcode(const uint16_t i) {
     case 0x0001: {
         // imposta VX = VX OR VY
         reg.V[x] |= reg.V[y];
+
+        if (platform == chip8_config::CHIP8) {
+            reg.V[0xF] = 0;
+        }
         break;
     }
     case 0x0002: {
         // imposta VX = VX AND VY
         reg.V[x] &= reg.V[y];
+        
+        if (platform == chip8_config::CHIP8) {
+            reg.V[0xF] = 0;
+        }
         break;
     }
     case 0x0003: {
         // imposta VX = VX XOR VY
         reg.V[x] ^= reg.V[y];
+        
+        if (platform == chip8_config::CHIP8) {
+            reg.V[0xF] = 0;
+        }
         break;
     }
     case 0x0004: {
@@ -132,7 +145,19 @@ void chip8::handle_8opcode(const uint16_t i) {
         // sposta VX a destra di 1 bit (VX >> 1); 
         // VF riceve il bit meno significativo uscente.
         uint16_t last_bit = reg.V[x] & 0b00000001;
-        reg.V[x] >>= 1;
+        
+        if (platform == chip8_config::CHIP8) {
+            #ifdef DEBUG
+                printf("[DEBUG] instruction: %04X\n", i);
+            #endif
+
+            last_bit = reg.V[y] & 0b00000001;
+            reg.V[y] >>= 1;
+            reg.V[x] = reg.V[y];    
+        } else {
+            reg.V[x] >>= 1;
+        }
+        
         reg.V[0xF] = last_bit;
         break;
     }
@@ -149,7 +174,19 @@ void chip8::handle_8opcode(const uint16_t i) {
         // sposta Vx a sinistra di 1 bit (Vx << 1); 
         // VF riceve il bit più significativo uscente.
         uint16_t last_bit = (reg.V[x] & 0b10000000) >> 7;
-        reg.V[x] <<= 1;
+
+        if (platform == chip8_config::CHIP8) {
+            #ifdef DEBUG
+                printf("[DEBUG] instruction: %04X\n", i);
+            #endif
+
+            last_bit = (reg.V[y] & 0b10000000) >> 7;
+            reg.V[y] <<= 1;
+            reg.V[x] = reg.V[y];
+        } else {
+            reg.V[x] <<= 1;
+        }
+
         reg.V[0xF] = last_bit;
         break;
     }
@@ -327,7 +364,12 @@ void chip8::decode(const uint16_t i) {
     }
     case 0x000B: {
         /// salta all'indirizzo NNN + V0
-        reg.pc = fetch_nnn(i) + reg.V[0];
+        if (platform == chip8_config::CHIP8) {
+            reg.pc = fetch_nnn(i) + reg.V[0];
+        } else {
+            auto x = fetch_x(i);
+            reg.pc = fetch_nnn(i) + reg.V[x];
+        }
         break;
     }
 /* Fine Controllo di flusso e subroutine */

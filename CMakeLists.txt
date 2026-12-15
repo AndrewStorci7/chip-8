@@ -27,3 +27,5 @@ add_executable(chip8 ${CHIP8_SOURCES})
 target_include_directories(chip8 PRIVATE inc)
 target_include_directories(chip8 PRIVATE assets/font)
 target_link_libraries(chip8 PRIVATE SDL3::SDL3)
+
+# target_compile_definitions(chip8 PRIVATE DEBUG)
