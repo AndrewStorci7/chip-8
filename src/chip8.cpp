@@ -471,7 +471,10 @@ void chip8::draw(const uint16_t x, const uint16_t y, const uint16_t h) {
         for (int col = 0; col < 8; ++col) {
             uint8_t b = (0b00000001 & sprite >> (7 - col));
 
-            if ()
+            if (regy + row >= Y_PIXELS || regx + col >= X_PIXELS) {
+                continue;
+            }
+
             auto tmp = monitor[regy + row][regx + col];
             monitor[regy + row][regx + col] ^= b; 
             
