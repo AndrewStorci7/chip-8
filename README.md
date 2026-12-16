@@ -1,6 +1,5 @@
 # chip-8
-
-Emulator for a CHIP-8, firat oh aspe ti learn how emulatore works.
+Emulatore CHIP-8 del COSMAC-VIP, include le gestione delle varianti moderne (CHIP-48, SUPER-CHIP, XO-CHIP).
 
 Tutorial Blog di [Tobias V. I. Langhoff](https://tobiasvl.github.io/blog/write-a-chip-8-emulator/#instructions)
 
