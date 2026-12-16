@@ -44,27 +44,6 @@ Quindi significa `VA = 5`.
 
 Le altre istruzioni seguono lo stesso schema, con poche variabili che ritornano sempre: `X` e `Y` (numeri di registro), `N` (4 bit), `NN` (8 bit), `NNN` (un indirizzo a 12 bit).
 
-## L'istruzione più interessante: disegnare
-
-`DXYN` disegna uno sprite alto `N` righe alle coordinate `(VX, VY)`. I pixel non vengono semplicemente accesi: vengono combinati con quelli già sullo schermo tramite **XOR**. Se un pixel acceso si spegne, `VF` diventa 1, e così il gioco sa che c'è stata una collisione. Disegnando due volte lo stesso sprite lo cancelli, ed è così che i giochi lo muovono.
-
-## Il percorso consigliato
-
-Il trucco è non implementare tutto subito. Con **solo 6 istruzioni** riesci già a far girare la ROM di test "IBM Logo", che disegna il logo IBM sullo schermo:
-
-- `00E0`: pulisce lo schermo
-- `1NNN`: salta all'indirizzo NNN
-- `6XNN`: VX = NN
-- `7XNN`: VX += NN
-- `ANNN`: I = NNN
-- `DXYN`: disegna
-
-Vedere quel logo apparire è il primo grande traguardo. Dopo aggiungi le altre istruzioni una per volta e le verifichi con la **chip8-test-suite di Timendus**, una raccolta di ROM che controllano che ogni istruzione funzioni. Come riferimento ci sono la guida di **Tobias V. Langhoff** ("Guide to making a CHIP-8 emulator"), che spiega cosa fare senza darti il codice, e il documento tecnico di **Cowgod** per la lista completa delle istruzioni.
-
-Un'avvertenza utile da subito: alcune istruzioni si comportano in modo leggermente diverso nelle varie versioni storiche del CHIP-8. Se un gioco funziona male, spesso il motivo è questo e non un tuo bug.
-
-Per lo schermo e la tastiera ti serve una libreria grafica semplice: **SDL2** o **raylib** se usi C/C++, **pygame** se usi Python.
-
 ## Lista delle istruzioni completa:
 
 Il CHIP-8 classico ha 35 istruzioni (opcode da 2 byte in big-endian), dove `nnn` è un indirizzo a 12 bit, `kk` o `nn` un valore a 8 bit, e `x` / `y` indicano i registri a 8 bit `V0–VF` (con `VF` spesso usato come flag di riporto/prestito o collisione). Puoi consultare una tabella in italiano nella guida alla programmazione CHIP-8 su SomeBitsOfMe o i riferimenti completi nel Chip-8 Instruction Set e nel CHIP-8 Instruction Set PDF.
