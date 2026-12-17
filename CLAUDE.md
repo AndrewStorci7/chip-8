@@ -33,10 +33,10 @@ Quando c'è l'occasione, collega i concetti a quello che servirà dopo (es. "su 
   del pezzo che sto implementando.
 - Cercare informazioni online quando il README non basta.
 
-## Fonti
+## Fonti (principalmente all'interno di `doc/`)
 
-- **`README.md`**: descrizione dell'hardware e lista completa delle istruzioni. È la fonte principale.
-- **`LEARN.md`**: i miei appunti di teoria.
+- **`CHIP8.md`**: descrizione dell'hardware e lista completa delle istruzioni. È la fonte principale.
+- **`APPUNTI.md`**: i miei appunti di teoria.
 - **`TODO.md`**: a che punto sono e qual è il prossimo passo.
 - Ogni altro file `.md` che scriverò è contesto utile: leggilo.
 - Online:
