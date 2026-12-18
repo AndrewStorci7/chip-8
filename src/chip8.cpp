@@ -4,6 +4,7 @@
 #include <sstream>
 #include <iomanip>
 #include <iostream>
+#include <random>
 #include "chip8.h"
 #include "fetch.h"
 #include "config.h"
@@ -22,6 +23,7 @@ chip8::chip8() {
     }
 
     platform = chip8_config::CHIP8;
+    disp_wait = false;
 
     load_font();
 }
@@ -428,8 +430,9 @@ void chip8::decode(const uint16_t i) {
         break;
     }
     case 0x000C: {
+        /// imposta un valore casuale
         uint16_t x = fetch_x(i);
-        reg.V[x] &= fetch_kk(i);
+        reg.V[x] = (rand() % 256) & fetch_kk(i);
         break;
     }
 /* Fine Caricamento, matemtica e logica */
@@ -438,6 +441,7 @@ void chip8::decode(const uint16_t i) {
     case 0x000D: {
         /// istruzione per disegnare nelal posione (X, Y)
         /// il valore N (U)
+        disp_wait = platform == chip8_config::CHIP8 ? true : false;
         draw(fetch_x(i), fetch_y(i), fetch_u(i));
         break;
     }
@@ -539,6 +543,7 @@ void chip8::start() {
 
     while (running) {
         stime = SDL_GetTicksNS();
+        disp_wait = false;
 
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
@@ -554,6 +559,8 @@ void chip8::start() {
         for (int i = 0; i < I9N_LIMIT; ++i) {
             i9n = fetch();
             decode(i9n);
+
+            if (disp_wait) break;
         }
 
         render();

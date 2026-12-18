@@ -72,6 +72,10 @@ public:
     /// @brief tastiera
     chip8_keyboard keyboard;
 
+    /// @brief controllo DISP. WAIT
+    /// per la piattaforma CHIP-8
+    bool disp_wait;
+
     /// @brief denota quale tipo di piattaforma
     /// utilizzare, questo comporta la differente
     /// esecuzione di alcune istruzioni
